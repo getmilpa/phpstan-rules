@@ -1,0 +1,73 @@
+{
+    "name": "milpa/phpstan-rules",
+    "description": "Static PHPStan rules for Milpa operations, effect profiles, authority declarations, plugin metadata, and route attributes — zero application boot.",
+    "keywords": [
+        "php",
+        "milpa",
+        "framework",
+        "phpstan",
+        "static-analysis",
+        "rules",
+        "contracts",
+        "capability"
+    ],
+    "type": "milpa-capability",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/getmilpa/phpstan-rules",
+    "authors": [
+        {
+            "name": "Rodrigo Vicente - TeamX Agency",
+            "homepage": "https://x.com/rodrigoteamx"
+        }
+    ],
+    "require": {
+        "php": ">=8.3",
+        "milpa/command": ">=0.31 <1.0",
+        "milpa/core": ">=0.15 <1.0",
+        "milpa/http": ">=0.5 <1.0",
+        "phpstan/phpstan": "^2.1"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "phpstan/phpdoc-parser": "^2.3",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Milpa\\PhpStan\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Milpa\\PhpStan\\Tests\\": "tests/",
+            "Milpa\\Docs\\": "vendor/milpa/core/tools/gen-docs/"
+        }
+    },
+    "extra": {
+        "phpstan": {
+            "includes": [
+                "extension.neon"
+            ]
+        },
+        "milpa": {
+            "capability": {
+                "id": "phpstan-rules",
+                "title": "Static PHPStan rules for Milpa operations, effects, authority, plugins, and routes",
+                "unlocks": [
+                    "Milpa\\PhpStan\\Rules\\OperationEffectProfileRule",
+                    "Milpa\\PhpStan\\Rules\\OperationAuthorityRule",
+                    "Milpa\\PhpStan\\Rules\\OperationRunMethodRule",
+                    "Milpa\\PhpStan\\Rules\\PluginMetadataRule",
+                    "Milpa\\PhpStan\\Rules\\RouteMethodRule"
+                ],
+                "provides": [
+                    "static-analysis.milpa-rules"
+                ],
+                "briefing": "Composer dev library milpa/phpstan-rules is installed (do NOT add to plugin requires; no runtime cost). Enable in phpstan.neon via includes: [vendor/milpa/phpstan-rules/extension.neon]. Enforces statically with zero app boot: every #[Operation] declares valid domain:verb name, non-empty description, public run(), and exactly one of #[Reads] or #[Mutates] (never Mutation::None on #[Mutates]); every #[Mutates] declares #[Needs(scopes: [...])] XOR #[Needs(permission: '...')]; every PluginInterface carries #[PluginMetadata] with sanctioned type (Web, CLI, Service, Mixed); every #[Route] sits on a public non-static controller method with a leading slash path.",
+                "contracts": {
+                    "static-analysis.milpa-rules": "Milpa\\PhpStan\\Rules\\OperationEffectProfileRule"
+                }
+            }
+        }
+    }
+}

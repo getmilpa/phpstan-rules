@@ -1,0 +1,21 @@
+services:
+    -
+        class: Milpa\PhpStan\Rules\OperationEffectProfileRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Milpa\PhpStan\Rules\OperationAuthorityRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Milpa\PhpStan\Rules\OperationRunMethodRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Milpa\PhpStan\Rules\PluginMetadataRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Milpa\PhpStan\Rules\RouteMethodRule
+        tags:
+            - phpstan.rules.rule
