@@ -48,7 +48,7 @@ final class OperationEffectProfileRuleTest extends RuleTestCase
                 51,
             ],
             [
-                'Milpa #[Operation] Milpa\PhpStan\Tests\Fixtures\BrokenMissingEffectAndBadNameOperation must declare either #[Reads] or #[Mutates] — silence is not a permissive default.',
+                'Milpa #[Operation] Milpa\PhpStan\Tests\Fixtures\BrokenMissingEffectAndBadNameOperation must declare either #[Milpa\Command\Declaration\Reads] or #[Milpa\Command\Declaration\Mutates] — silence is not a permissive default.',
                 51,
             ],
             [

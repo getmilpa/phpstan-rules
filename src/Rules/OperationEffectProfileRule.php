@@ -97,7 +97,7 @@ final readonly class OperationEffectProfileRule implements Rule
 
         if ($reads === null && $mutates === null) {
             $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[Operation] %s must declare either #[Reads] or #[Mutates] — silence is not a permissive default.',
+                'Milpa #[Operation] %s must declare either #[Milpa\\Command\\Declaration\\Reads] or #[Milpa\\Command\\Declaration\\Mutates] — silence is not a permissive default.',
                 $class->getDisplayName(),
             ))
                 ->identifier('milpa.operation.missingEffect')
