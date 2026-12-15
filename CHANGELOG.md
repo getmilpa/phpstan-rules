@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/getmilpa/phpstan-rules/compare/v0.1.0...v0.1.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **rules:** include full Declaration namespace in missing-effect PHPStan message ([#2](https://github.com/getmilpa/phpstan-rules/issues/2)) ([c4d1ece](https://github.com/getmilpa/phpstan-rules/commit/c4d1ece4e25b826b92eca51c57dc7178b2e6813f))
+
 ## 0.1.0 (2026-12-15)
 
 
