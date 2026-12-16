@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/getmilpa/phpstan-rules/compare/v0.1.1...v0.1.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **manifest:** upgrade capability briefing, contracts, and metadata ([#4](https://github.com/getmilpa/phpstan-rules/issues/4)) ([d5cdda6](https://github.com/getmilpa/phpstan-rules/commit/d5cdda643b5fe1488ff0b6890cf0ecb8a6fc2336))
+
 ## [0.1.1](https://github.com/getmilpa/phpstan-rules/compare/v0.1.0...v0.1.1) (2026-12-15)
 
 
