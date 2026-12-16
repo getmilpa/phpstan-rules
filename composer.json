@@ -52,6 +52,10 @@
         "milpa": {
             "capability": {
                 "id": "phpstan-rules",
+                "dev": true,
+                "phpstan_extensions": [
+                    "extension.neon"
+                ],
                 "title": "Static PHPStan rules for Milpa operations, effects, authority, plugins, and routes",
                 "unlocks": [
                     "Milpa\\PhpStan\\Rules\\OperationEffectProfileRule",
