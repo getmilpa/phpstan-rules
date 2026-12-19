@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.0](https://github.com/getmilpa/phpstan-rules/compare/v0.1.3...v0.1.0) (2026-12-19)
+
+
+### Features
+
+* add milpa/phpstan-rules static analysis extension for Milpa contracts ([0082bda](https://github.com/getmilpa/phpstan-rules/commit/0082bda0d033ec3341cc157581854501443ecf61))
+
+
+### Bug Fixes
+
+* **manifest:** upgrade capability briefing, contracts, and metadata ([#4](https://github.com/getmilpa/phpstan-rules/issues/4)) ([d5cdda6](https://github.com/getmilpa/phpstan-rules/commit/d5cdda643b5fe1488ff0b6890cf0ecb8a6fc2336))
+* **rules:** include full Declaration namespace in missing-effect PHPStan message ([#2](https://github.com/getmilpa/phpstan-rules/issues/2)) ([c4d1ece](https://github.com/getmilpa/phpstan-rules/commit/c4d1ece4e25b826b92eca51c57dc7178b2e6813f))
+
 ## [0.1.3](https://github.com/getmilpa/phpstan-rules/compare/v0.1.2...v0.1.3) (2026-12-19)
 
 ### Bug Fixes
