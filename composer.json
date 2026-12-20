@@ -54,7 +54,7 @@
                 "id": "phpstan-rules",
                 "dev": true,
                 "phpstan_extensions": [
-                    "extension.neon"
+                    "vendor/milpa/phpstan-rules/extension.neon"
                 ],
                 "title": "Static PHPStan rules for Milpa operations, effects, authority, plugins, and routes",
                 "unlocks": [
