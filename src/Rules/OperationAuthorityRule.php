@@ -18,11 +18,11 @@ use Milpa\Command\Declaration\Mutates;
 use Milpa\Command\Declaration\Needs;
 use Milpa\Command\Declaration\Operation;
 use Milpa\PhpStan\AttributeInspector;
+use Milpa\PhpStan\Diagnostics;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassNode;
 use PHPStan\Rules\Rule;
-use PHPStan\Rules\RuleErrorBuilder;
 
 /**
  * Enforces statically that `#[Needs]` never mixes `scopes` with `permission`, never includes blank
@@ -51,51 +51,25 @@ final readonly class OperationAuthorityRule implements Rule
             return [];
         }
 
-        $errors = [];
-        $line = $node->getOriginalNode()->getStartLine();
+        $label = $class->getDisplayName();
         $needs = AttributeInspector::findOnClass($class, Needs::class);
-        $mutates = AttributeInspector::findOnClass($class, Mutates::class);
+        $scopes = $needs === null ? [] : (AttributeInspector::constantStringList($needs, 'scopes') ?? []);
+        $blank = \count(array_keys(array_map(trim(...), $scopes), '', true));
+        $hasScope = \count($scopes) > $blank;
+        $hasPermission = $needs !== null && trim(AttributeInspector::constantString($needs, 'permission') ?? '') !== '';
+        $errors = array_fill(0, $blank, ['milpa.operation.blankScope', "Milpa #[Needs] on {$label} contains a blank scope entry."]);
+        $errors[] = match (true) {
+            $hasScope && $hasPermission => [
+                'milpa.operation.mutuallyExclusiveAuthority',
+                "Milpa #[Needs] on {$label} declares both scopes and permission; declare scopes XOR permission.",
+            ],
+            !$hasScope && !$hasPermission && AttributeInspector::findOnClass($class, Mutates::class) !== null => [
+                'milpa.operation.unscopedMutation',
+                "Mutating Milpa #[Operation] {$label} must declare #[Needs(scopes: [...])] or #[Needs(permission: ...)] so policies can judge it.",
+            ],
+            default => null,
+        };
 
-        $scopes = $needs !== null ? (AttributeInspector::constantStringList($needs, 'scopes') ?? []) : [];
-        $permission = $needs !== null ? AttributeInspector::constantString($needs, 'permission') : null;
-
-        $hasNonEmptyScopes = false;
-        foreach ($scopes as $scopeValue) {
-            if (trim($scopeValue) === '') {
-                $errors[] = RuleErrorBuilder::message(\sprintf(
-                    'Milpa #[Needs] on %s contains a blank scope entry.',
-                    $class->getDisplayName(),
-                ))
-                    ->identifier('milpa.operation.blankScope')
-                    ->line($line)
-                    ->build();
-            } else {
-                $hasNonEmptyScopes = true;
-            }
-        }
-
-        $hasPermission = $permission !== null && trim($permission) !== '';
-
-        if ($hasNonEmptyScopes && $hasPermission) {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[Needs] on %s declares both scopes and permission; declare scopes XOR permission.',
-                $class->getDisplayName(),
-            ))
-                ->identifier('milpa.operation.mutuallyExclusiveAuthority')
-                ->line($line)
-                ->build();
-        }
-
-        if ($mutates !== null && !$hasNonEmptyScopes && !$hasPermission) {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Mutating Milpa #[Operation] %s must declare #[Needs(scopes: [...])] or #[Needs(permission: ...)] so policies can judge it.',
-                $class->getDisplayName(),
-            ))
-                ->identifier('milpa.operation.unscopedMutation')
-                ->line($line)
-                ->build();
-        }
-
-        return $errors;
+        return Diagnostics::at($node->getOriginalNode(), ...$errors);
     }
 }

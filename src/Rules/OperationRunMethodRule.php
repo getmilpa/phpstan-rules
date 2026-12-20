@@ -16,11 +16,11 @@ namespace Milpa\PhpStan\Rules;
 
 use Milpa\Command\Declaration\Operation;
 use Milpa\PhpStan\AttributeInspector;
+use Milpa\PhpStan\Diagnostics;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassNode;
 use PHPStan\Rules\Rule;
-use PHPStan\Rules\RuleErrorBuilder;
 
 /**
  * Enforces statically that every concrete `#[Operation]` class exposes a public non-static `run()`
@@ -48,32 +48,13 @@ final readonly class OperationRunMethodRule implements Rule
             return [];
         }
 
-        $line = $node->getOriginalNode()->getStartLine();
-        if (!$class->hasNativeMethod('run')) {
-            return [
-                RuleErrorBuilder::message(\sprintf(
-                    'Milpa #[Operation] %s must define a public non-static run() method.',
-                    $class->getDisplayName(),
-                ))
-                    ->identifier('milpa.operation.missingRun')
-                    ->line($line)
-                    ->build(),
-            ];
-        }
+        $label = $class->getDisplayName();
+        $run = $class->hasNativeMethod('run') ? $class->getNativeMethod('run') : null;
 
-        $run = $class->getNativeMethod('run');
-        if (!$run->isPublic() || $run->isStatic()) {
-            return [
-                RuleErrorBuilder::message(\sprintf(
-                    'Milpa #[Operation] %s::run() must be public and non-static.',
-                    $class->getDisplayName(),
-                ))
-                    ->identifier('milpa.operation.invalidRunVisibility')
-                    ->line($line)
-                    ->build(),
-            ];
-        }
-
-        return [];
+        return Diagnostics::at($node->getOriginalNode(), match (true) {
+            $run === null => ['milpa.operation.missingRun', "Milpa #[Operation] {$label} must define a public non-static run() method."],
+            !$run->isPublic() || $run->isStatic() => ['milpa.operation.invalidRunVisibility', "Milpa #[Operation] {$label}::run() must be public and non-static."],
+            default => null,
+        });
     }
 }

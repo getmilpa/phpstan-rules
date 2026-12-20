@@ -35,13 +35,7 @@ final class AttributeInspector
      */
     public static function findOnClass(ClassReflection $class, string $attributeClass): ?AttributeReflection
     {
-        foreach ($class->getAttributes() as $attribute) {
-            if ($attribute->getName() === $attributeClass) {
-                return $attribute;
-            }
-        }
-
-        return null;
+        return self::matching($class, $attributeClass)[0] ?? null;
     }
 
     /**
@@ -51,14 +45,16 @@ final class AttributeInspector
      */
     public static function findAllOnMethod(ExtendedMethodReflection $method, string $attributeClass): array
     {
-        $found = [];
-        foreach ($method->getAttributes() as $attribute) {
-            if ($attribute->getName() === $attributeClass) {
-                $found[] = $attribute;
-            }
-        }
+        return self::matching($method, $attributeClass);
+    }
 
-        return $found;
+    /** @return list<AttributeReflection> */
+    private static function matching(ClassReflection|ExtendedMethodReflection $source, string $name): array
+    {
+        return array_values(array_filter(
+            $source->getAttributes(),
+            static fn (AttributeReflection $attribute): bool => $attribute->getName() === $name,
+        ));
     }
 
     /**
@@ -74,11 +70,12 @@ final class AttributeInspector
      */
     public static function constantString(AttributeReflection $attribute, string $name): ?string
     {
-        $type = self::argumentType($attribute, $name);
-        if ($type === null) {
-            return null;
-        }
-        $strings = $type->getConstantStrings();
+        return self::singleString(self::argumentType($attribute, $name));
+    }
+
+    private static function singleString(?Type $type): ?string
+    {
+        $strings = $type?->getConstantStrings() ?? [];
 
         return \count($strings) === 1 ? $strings[0]->getValue() : null;
     }
@@ -90,24 +87,11 @@ final class AttributeInspector
      */
     public static function constantStringList(AttributeReflection $attribute, string $name): ?array
     {
-        $type = self::argumentType($attribute, $name);
-        if ($type === null) {
-            return null;
-        }
-        $arrays = $type->getConstantArrays();
-        if (\count($arrays) !== 1) {
-            return null;
-        }
+        $arrays = self::argumentType($attribute, $name)?->getConstantArrays() ?? [];
 
-        $values = [];
-        foreach ($arrays[0]->getValueTypes() as $valueType) {
-            $strings = $valueType->getConstantStrings();
-            if (\count($strings) === 1) {
-                $values[] = $strings[0]->getValue();
-            }
-        }
-
-        return $values;
+        return \count($arrays) === 1
+            ? array_values(array_filter(array_map(self::singleString(...), $arrays[0]->getValueTypes()), \is_string(...)))
+            : null;
     }
 
     /**
@@ -115,11 +99,7 @@ final class AttributeInspector
      */
     public static function enumCaseName(AttributeReflection $attribute, string $name): ?string
     {
-        $type = self::argumentType($attribute, $name);
-        if ($type === null) {
-            return null;
-        }
-        $cases = $type->getEnumCases();
+        $cases = self::argumentType($attribute, $name)?->getEnumCases() ?? [];
 
         return \count($cases) === 1 ? $cases[0]->getEnumCaseName() : null;
     }

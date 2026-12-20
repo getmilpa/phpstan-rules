@@ -18,11 +18,11 @@ use Milpa\Command\Declaration\Mutates;
 use Milpa\Command\Declaration\Operation;
 use Milpa\Command\Declaration\Reads;
 use Milpa\PhpStan\AttributeInspector;
+use Milpa\PhpStan\Diagnostics;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassNode;
 use PHPStan\Rules\Rule;
-use PHPStan\Rules\RuleErrorBuilder;
 
 /**
  * Enforces statically that every `#[Operation]` class declares a valid `domain:verb` name,
@@ -54,69 +54,35 @@ final readonly class OperationEffectProfileRule implements Rule
             return [];
         }
 
-        $errors = [];
-        $line = $node->getOriginalNode()->getStartLine();
-
-        $opName = AttributeInspector::constantString($operation, 'name');
-        if ($opName !== null && preg_match(self::NAME_PATTERN, $opName) !== 1) {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[Operation] name "%s" on %s must follow "domain:verb" lowercase format.',
-                $opName,
-                $class->getDisplayName(),
-            ))
-                ->identifier('milpa.operation.invalidName')
-                ->line($line)
-                ->build();
-        }
-
+        $label = $class->getDisplayName();
+        $name = AttributeInspector::constantString($operation, 'name');
         $description = AttributeInspector::constantString($operation, 'description');
-        if ($description !== null && trim($description) === '') {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[Operation] on %s must declare a non-empty description.',
-                $class->getDisplayName(),
-            ))
-                ->identifier('milpa.operation.emptyDescription')
-                ->line($line)
-                ->build();
-        }
-
         $reads = AttributeInspector::findOnClass($class, Reads::class);
         $mutates = AttributeInspector::findOnClass($class, Mutates::class);
 
-        if ($reads !== null && $mutates !== null) {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[Operation] %s declares both #[Reads] and #[Mutates]; declare exactly one.',
-                $class->getDisplayName(),
-            ))
-                ->identifier('milpa.operation.ambiguousEffect')
-                ->line($line)
-                ->build();
-
-            return $errors;
-        }
-
-        if ($reads === null && $mutates === null) {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[Operation] %s must declare either #[Milpa\\Command\\Declaration\\Reads] or #[Milpa\\Command\\Declaration\\Mutates] — silence is not a permissive default.',
-                $class->getDisplayName(),
-            ))
-                ->identifier('milpa.operation.missingEffect')
-                ->line($line)
-                ->build();
-
-            return $errors;
-        }
-
-        if ($mutates !== null && AttributeInspector::enumCaseName($mutates, 'mutation') === 'None') {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[Operation] %s declares #[Mutates] with Mutation::None; use #[Reads] or declare the real mutation level.',
-                $class->getDisplayName(),
-            ))
-                ->identifier('milpa.operation.contradictoryEffect')
-                ->line($line)
-                ->build();
-        }
-
-        return $errors;
+        return Diagnostics::at(
+            $node->getOriginalNode(),
+            $name !== null && preg_match(self::NAME_PATTERN, $name) !== 1
+                ? ['milpa.operation.invalidName', "Milpa #[Operation] name \"{$name}\" on {$label} must follow \"domain:verb\" lowercase format."]
+                : null,
+            $description !== null && trim($description) === ''
+                ? ['milpa.operation.emptyDescription', "Milpa #[Operation] on {$label} must declare a non-empty description."]
+                : null,
+            match (true) {
+                $reads !== null && $mutates !== null => [
+                    'milpa.operation.ambiguousEffect',
+                    "Milpa #[Operation] {$label} declares both #[Reads] and #[Mutates]; declare exactly one.",
+                ],
+                $reads === null && $mutates === null => [
+                    'milpa.operation.missingEffect',
+                    "Milpa #[Operation] {$label} must declare either #[Milpa\\Command\\Declaration\\Reads] or #[Milpa\\Command\\Declaration\\Mutates] — silence is not a permissive default.",
+                ],
+                $mutates !== null && AttributeInspector::enumCaseName($mutates, 'mutation') === 'None' => [
+                    'milpa.operation.contradictoryEffect',
+                    "Milpa #[Operation] {$label} declares #[Mutates] with Mutation::None; use #[Reads] or declare the real mutation level.",
+                ],
+                default => null,
+            },
+        );
     }
 }

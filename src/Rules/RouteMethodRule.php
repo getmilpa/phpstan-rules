@@ -16,11 +16,12 @@ namespace Milpa\PhpStan\Rules;
 
 use Milpa\Http\Routing\Route;
 use Milpa\PhpStan\AttributeInspector;
+use Milpa\PhpStan\Diagnostics;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassMethodNode;
+use PHPStan\Reflection\AttributeReflection;
 use PHPStan\Rules\Rule;
-use PHPStan\Rules\RuleErrorBuilder;
 
 /**
  * Enforces statically that every `#[Route]` attribute targets a public non-static non-magic
@@ -49,34 +50,19 @@ final readonly class RouteMethodRule implements Rule
             return [];
         }
 
-        $errors = [];
-        $line = $node->getOriginalNode()->getStartLine();
         $label = $node->getClassReflection()->getDisplayName() . '::' . $method->getName() . '()';
+        $invalidHandler = !$method->isPublic() || $method->isStatic() || str_starts_with($method->getName(), '__');
 
-        if (!$method->isPublic() || $method->isStatic() || str_starts_with($method->getName(), '__')) {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[Route] handler %s must be a public, non-static, non-magic method.',
-                $label,
-            ))
-                ->identifier('milpa.route.invalidHandlerMethod')
-                ->line($line)
-                ->build();
-        }
+        return Diagnostics::at(
+            $node->getOriginalNode(),
+            $invalidHandler ? ['milpa.route.invalidHandlerMethod', "Milpa #[Route] handler {$label} must be a public, non-static, non-magic method."] : null,
+            ...array_map(static function (AttributeReflection $route) use ($label): ?array {
+                $path = AttributeInspector::constantString($route, 'path');
 
-        foreach ($routes as $route) {
-            $path = AttributeInspector::constantString($route, 'path');
-            if ($path !== null && !str_starts_with($path, '/')) {
-                $errors[] = RuleErrorBuilder::message(\sprintf(
-                    'Milpa #[Route] path "%s" on %s must start with "/".',
-                    $path,
-                    $label,
-                ))
-                    ->identifier('milpa.route.invalidPath')
-                    ->line($line)
-                    ->build();
-            }
-        }
-
-        return $errors;
+                return $path !== null && !str_starts_with($path, '/')
+                    ? ['milpa.route.invalidPath', "Milpa #[Route] path \"{$path}\" on {$label} must start with \"/\"."]
+                    : null;
+            }, $routes),
+        );
     }
 }
