@@ -17,11 +17,12 @@ namespace Milpa\PhpStan\Rules;
 use Milpa\Attributes\PluginMetadata;
 use Milpa\Interfaces\Plugin\PluginInterface;
 use Milpa\PhpStan\AttributeInspector;
+use Milpa\PhpStan\Diagnostics;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassNode;
+use PHPStan\Reflection\AttributeReflection;
 use PHPStan\Rules\Rule;
-use PHPStan\Rules\RuleErrorBuilder;
 
 /**
  * Enforces statically that every concrete {@see PluginInterface} implementation declares a valid
@@ -53,57 +54,34 @@ final readonly class PluginMetadataRule implements Rule
             return [];
         }
 
-        $line = $node->getOriginalNode()->getStartLine();
+        $label = $class->getDisplayName();
         $metadata = AttributeInspector::findOnClass($class, PluginMetadata::class);
         if ($metadata === null) {
-            return [
-                RuleErrorBuilder::message(\sprintf(
-                    'Milpa plugin %s must declare #[PluginMetadata(...)].',
-                    $class->getDisplayName(),
-                ))
-                    ->identifier('milpa.plugin.missingMetadata')
-                    ->line($line)
-                    ->build(),
-            ];
-        }
-
-        $errors = [];
-
-        $version = AttributeInspector::constantString($metadata, 'version');
-        if ($version !== null && trim($version) === '') {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[PluginMetadata] on %s must declare a non-empty version.',
-                $class->getDisplayName(),
-            ))
-                ->identifier('milpa.plugin.emptyMetadataField')
-                ->line($line)
-                ->build();
-        }
-
-        $name = AttributeInspector::constantString($metadata, 'name');
-        if ($name !== null && trim($name) === '') {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[PluginMetadata] on %s must declare a non-empty name.',
-                $class->getDisplayName(),
-            ))
-                ->identifier('milpa.plugin.emptyMetadataField')
-                ->line($line)
-                ->build();
+            return Diagnostics::at($node->getOriginalNode(), ['milpa.plugin.missingMetadata', "Milpa plugin {$label} must declare #[PluginMetadata(...)]."]);
         }
 
         $type = AttributeInspector::constantString($metadata, 'type');
-        if ($type !== null && !\in_array($type, self::SANCTIONED_TYPES, true)) {
-            $errors[] = RuleErrorBuilder::message(\sprintf(
-                'Milpa #[PluginMetadata] type "%s" on %s must be one of: %s.',
-                $type,
-                $class->getDisplayName(),
-                implode(', ', self::SANCTIONED_TYPES),
-            ))
-                ->identifier('milpa.plugin.invalidType')
-                ->line($line)
-                ->build();
-        }
 
-        return $errors;
+        return Diagnostics::at(
+            $node->getOriginalNode(),
+            self::emptyField($metadata, $label, 'version'),
+            self::emptyField($metadata, $label, 'name'),
+            $type !== null && !\in_array($type, self::SANCTIONED_TYPES, true)
+                ? [
+                    'milpa.plugin.invalidType',
+                    "Milpa #[PluginMetadata] type \"{$type}\" on {$label} must be one of: " . implode(', ', self::SANCTIONED_TYPES) . '.',
+                ]
+                : null,
+        );
+    }
+
+    /** @return array{non-empty-string, string}|null */
+    private static function emptyField(AttributeReflection $metadata, string $label, string $field): ?array
+    {
+        $value = AttributeInspector::constantString($metadata, $field);
+
+        return $value !== null && trim($value) === ''
+            ? ['milpa.plugin.emptyMetadataField', "Milpa #[PluginMetadata] on {$label} must declare a non-empty {$field}."]
+            : null;
     }
 }

@@ -47,6 +47,36 @@ includes:
 | `OperationRunMethodRule` | `milpa.operation.missingRun`, `milpa.operation.invalidRunVisibility` | Any concrete `#[Operation]` class missing a public non-static `run()` method. |
 | `PluginMetadataRule` | `milpa.plugin.missingMetadata`, `milpa.plugin.invalidType`, `milpa.plugin.emptyMetadataField` | Any concrete `PluginInterface` missing `#[PluginMetadata]`, using an unsanctioned `type` (must be `Web`, `CLI`, `Service`, or `Mixed`), or leaving `name`/`version` blank. |
 | `RouteMethodRule` | `milpa.route.invalidHandlerMethod`, `milpa.route.invalidPath` | Any `#[Route]` placed on a non-public, static, or magic method, or declaring a path without a leading slash. |
+| `DirectOperationRule` | `milpa.operation.invalidName`, `milpa.operation.emptyDescription`, `milpa.operation.contradictoryEffect`, `milpa.operation.mutuallyExclusiveAuthority`, `milpa.operation.blankScope`, `milpa.operation.blankPermission` | Malformed literal names, blank descriptions, contradictory read-only effects and invalid authority declarations on `new Operation` and `new DryRunOperation`. |
+| `UnsafeEvalRule` | `milpa.boundary.unsafeEval` | Any PHP `eval` expression, even with literal input. |
+
+## Direct constructors
+
+`ExpressionRule` dispatches both checks. It resolves imports, aliases, fully qualified names,
+named arguments and positional arguments from the syntax tree. A literal `mutating: true`
+conflicts with `EffectProfile::readOnly()` or an inline profile with `Mutation::None`.
+The default accepts historical lowercase single-word and dotted names.
+
+For new code, include `strict.neon` **after** the extension. If the extension installer
+already loads `extension.neon`, include only `strict.neon`.
+
+```neon
+includes:
+    - vendor/milpa/phpstan-rules/extension.neon
+    - vendor/milpa/phpstan-rules/strict.neon
+```
+
+- `milpa.operation.invalidName` then requires the lowercase `domain:verb` prefix.
+- `milpa.effect.incomplete` reports omitted or `Unknown` axes on direct `new EffectProfile`
+  calls and missing or null profiles on literal mutations. Review intentional conservative
+  defaults separately when applying this check to existing code.
+- `milpa.consent.coverage` asks for a scope, permission or confirmation when a literal
+  mutation has none and its inline subject or authority is provably below the threshold
+  for derived consent. An executable subject plus privileged authority meets that threshold.
+
+Unknown spreads, variables and opaque factories can leave a check undecided. The rules
+never invoke a handler, evaluate a factory or load the inspected application. Runtime
+policies still decide authority and consent for each call.
 
 ## Requirements
 

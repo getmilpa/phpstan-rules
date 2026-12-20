@@ -19,3 +19,12 @@ services:
         class: Milpa\PhpStan\Rules\RouteMethodRule
         tags:
             - phpstan.rules.rule
+
+includes:
+    - config/expressions.php
+
+parametersSchema:
+    milpaStrictConstructors: bool()
+
+parameters:
+    milpaStrictConstructors: false
