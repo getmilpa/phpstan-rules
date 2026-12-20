@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/getmilpa/phpstan-rules/compare/v0.2.0...v0.2.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **phpstan-rules:** resolve the capability extension from the project root ([#11](https://github.com/getmilpa/phpstan-rules/issues/11)) ([0e911bd](https://github.com/getmilpa/phpstan-rules/commit/0e911bd0c715c0e8e9ae51144588d101ef870855))
+
 ## [0.2.0](https://github.com/getmilpa/phpstan-rules/compare/v0.1.3...v0.2.0) (2026-12-20)
 
 
