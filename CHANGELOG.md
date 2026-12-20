@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/getmilpa/phpstan-rules/compare/v0.1.3...v0.2.0) (2026-12-20)
+
+
+### Features
+
+* **phpstan-rules:** check direct operation constructors and reject eval ([#8](https://github.com/getmilpa/phpstan-rules/issues/8)) ([e5a239f](https://github.com/getmilpa/phpstan-rules/commit/e5a239feb7e440f973d43b8c33d994c3c4c097f4))
+
 ## [0.1.3](https://github.com/getmilpa/phpstan-rules/compare/v0.1.2...v0.1.3) (2026-12-19)
 
 ### Bug Fixes
