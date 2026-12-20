@@ -22,6 +22,20 @@ use PHPUnit\Framework\TestCase;
  */
 final class ExtensionNeonTest extends TestCase
 {
+    public function testComposerAndTheHouseResolveTheExtensionFromTheirRespectiveRoots(): void
+    {
+        $root = \dirname(__DIR__);
+        $manifest = json_decode((string) file_get_contents($root . '/composer.json'), true, flags: JSON_THROW_ON_ERROR);
+        $extra = $manifest['extra'];
+
+        self::assertSame(['extension.neon'], $extra['phpstan']['includes']);
+        self::assertSame(
+            ['vendor/milpa/phpstan-rules/extension.neon'],
+            $extra['milpa']['capability']['phpstan_extensions'],
+        );
+        self::assertFileExists($root . '/extension.neon');
+    }
+
     public function testExtensionNeonFailsOnBrokenFixtureAndPassesOnValidFixtureWithoutBootingApp(): void
     {
         $root = \dirname(__DIR__);
