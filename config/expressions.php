@@ -13,12 +13,17 @@
 declare(strict_types=1);
 
 use Milpa\PhpStan\Rules\ExpressionRule;
+use Milpa\PhpStan\Rules\NoVendorInternalReflectionRule;
 
 return [
     'services' => [
         [
             'class' => ExpressionRule::class,
             'arguments' => ['strict' => '%milpaStrictConstructors%'],
+            'tags' => ['phpstan.rules.rule'],
+        ],
+        [
+            'class' => NoVendorInternalReflectionRule::class,
             'tags' => ['phpstan.rules.rule'],
         ],
     ],

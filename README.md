@@ -49,6 +49,21 @@ includes:
 | `RouteMethodRule` | `milpa.route.invalidHandlerMethod`, `milpa.route.invalidPath` | Any `#[Route]` placed on a non-public, static, or magic method, or declaring a path without a leading slash. |
 | `DirectOperationRule` | `milpa.operation.invalidName`, `milpa.operation.emptyDescription`, `milpa.operation.contradictoryEffect`, `milpa.operation.mutuallyExclusiveAuthority`, `milpa.operation.blankScope`, `milpa.operation.blankPermission` | Malformed literal names, blank descriptions, contradictory read-only effects and invalid authority declarations on `new Operation` and `new DryRunOperation`. |
 | `UnsafeEvalRule` | `milpa.boundary.unsafeEval` | Any PHP `eval` expression, even with literal input. |
+| `NoVendorInternalReflectionRule` | `milpa.boundary.vendorInternalReflection` | Reflection on a private, protected or internal member of another Milpa package. |
+
+## Package boundaries
+
+The default extension checks `ReflectionMethod`, `ReflectionProperty` and named member
+lookups on class reflectors. It follows the declaring class, including inherited members,
+`@internal` declarations and `Internal` namespaces. The diagnostic cannot be ignored.
+Run PHPStan on your tests too. When it reports a dependency, exercise the published
+operation or another public contract of the package.
+
+Reflection on your own package, public members and attribute discovery with
+`ReflectionClass::getAttributes()` remain available. PHPStan must resolve the target
+and member. The rule uses source locations for Composer installs and sibling `src/`
+trees, with the Milpa namespace as a fallback. Unknown runtime names are outside
+this static check.
 
 ## Direct constructors
 

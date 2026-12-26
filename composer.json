@@ -1,6 +1,6 @@
 {
     "name": "milpa/phpstan-rules",
-    "description": "Static PHPStan rules for Milpa operations, effect profiles, authority declarations, plugin metadata, and route attributes — zero application boot.",
+    "description": "Static PHPStan rules for Milpa operations, effect profiles, authority declarations, plugin metadata, route attributes and cross-package reflection — zero application boot.",
     "keywords": [
         "php",
         "milpa",
@@ -56,18 +56,19 @@
                 "phpstan_extensions": [
                     "vendor/milpa/phpstan-rules/extension.neon"
                 ],
-                "title": "Static PHPStan rules for Milpa operations, effects, authority, plugins, and routes",
+                "title": "Static PHPStan rules for Milpa operations, effects, authority, plugins, routes and reflection",
                 "unlocks": [
                     "Milpa\\PhpStan\\Rules\\OperationEffectProfileRule",
                     "Milpa\\PhpStan\\Rules\\OperationAuthorityRule",
                     "Milpa\\PhpStan\\Rules\\OperationRunMethodRule",
                     "Milpa\\PhpStan\\Rules\\PluginMetadataRule",
-                    "Milpa\\PhpStan\\Rules\\RouteMethodRule"
+                    "Milpa\\PhpStan\\Rules\\RouteMethodRule",
+                    "Milpa\\PhpStan\\Rules\\NoVendorInternalReflectionRule"
                 ],
                 "provides": [
                     "static-analysis.milpa-rules"
                 ],
-                "briefing": "Composer dev library milpa/phpstan-rules is installed (do NOT add to plugin requires; no runtime cost). Enable in phpstan.neon via includes: [vendor/milpa/phpstan-rules/extension.neon]. Enforces statically with zero app boot: every #[Operation] declares valid domain:verb name, non-empty description, public run(), and exactly one of #[Reads] or #[Mutates] (never Mutation::None on #[Mutates]); every #[Mutates] declares #[Needs(scopes: [...])] XOR #[Needs(permission: '...')]; every PluginInterface carries #[PluginMetadata] with sanctioned type (Web, CLI, Service, Mixed); every #[Route] sits on a public non-static controller method with a leading slash path.",
+                "briefing": "Composer dev library milpa/phpstan-rules is installed (do NOT add to plugin requires; no runtime cost). Enable in phpstan.neon via includes: [vendor/milpa/phpstan-rules/extension.neon]. Enforces statically with zero app boot: every #[Operation] declares valid domain:verb name, non-empty description, public run(), and exactly one of #[Reads] or #[Mutates] (never Mutation::None on #[Mutates]); every #[Mutates] declares #[Needs(scopes: [...])] XOR #[Needs(permission: '...')]; every PluginInterface carries #[PluginMetadata] with sanctioned type (Web, CLI, Service, Mixed); every #[Route] sits on a public non-static controller method with a leading slash path. Include tests to catch reflection on another Milpa package's internal members.",
                 "contracts": {
                     "static-analysis.milpa-rules": "Milpa\\PhpStan\\Rules\\OperationEffectProfileRule"
                 }
