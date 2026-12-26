@@ -1,0 +1,4 @@
+parameters:
+    bootstrapFiles:
+        - Fixtures/Sibling/src/Endpoint.php
+        - Fixtures/LocalTypes.php
