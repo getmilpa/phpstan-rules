@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/getmilpa/phpstan-rules/compare/v0.2.1...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* **rules:** add NoVendorInternalReflectionRule rejecting cross-package internal reflection ([#18](https://github.com/getmilpa/phpstan-rules/issues/18)) ([be08c99](https://github.com/getmilpa/phpstan-rules/commit/be08c99488cd7a32d4ff57c45c26830dbb2bde15))
+
 ## [0.2.1](https://github.com/getmilpa/phpstan-rules/compare/v0.2.0...v0.2.1) (2026-12-20)
 
 
