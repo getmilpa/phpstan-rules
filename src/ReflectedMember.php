@@ -24,6 +24,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ClassReflection;
+use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 
@@ -46,6 +47,12 @@ final readonly class ReflectedMember
     {
         if (($node instanceof MethodCall || $node instanceof NullsafeMethodCall) && $node->name instanceof Identifier) {
             $lookup = strtolower($node->name->toString());
+            if (($lookup === 'getconstructor' || $lookup === 'newinstancewithoutconstructor') && !$node->isFirstClassCallable()) {
+                // Both operations target the same constructor. Let internalOwner decide its visibility.
+                yield from self::named(self::reflectedType($node->var, $scope), new ConstantStringType('__construct'), true);
+
+                return;
+            }
             if (!in_array($lookup, ['getmethod', 'getproperty', 'getstaticpropertyvalue', 'setstaticpropertyvalue'], true)) {
                 return;
             }

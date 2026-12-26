@@ -40,4 +40,12 @@ function allowed(Endpoint $remote, Local $own, string $unknown, array $args): vo
     new ReflectionMethod('unresolved');
     new ReflectionMethod('Missing::command');
     new ReflectionProperty('Unknown', 'counter');
+    (new ReflectionClass(Local::class))->getConstructor();
+    (new ReflectionClass(Local::class))->newInstanceWithoutConstructor();
+    (new ReflectionClass(Endpoint::class))->getConstructor()?->getAttributes();
+    (new ReflectionClass(Endpoint::class))->newInstanceWithoutConstructor();
+    $product = new ReflectionClass(\Milpa\Sibling\FactoryProduct::class);
+    $product->getAttributes();
+    $product->getConstructor(...);
+    $product->newInstanceWithoutConstructor(...);
 }

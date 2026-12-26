@@ -55,7 +55,9 @@ includes:
 
 The default extension checks `ReflectionMethod`, `ReflectionProperty` and named member
 lookups on class reflectors. It follows the declaring class, including inherited members,
-`@internal` declarations and `Internal` namespaces. The diagnostic cannot be ignored.
+`@internal` declarations and `Internal` namespaces. The same boundary applies to
+`getConstructor()` and `newInstanceWithoutConstructor()` when the constructor
+is private, protected or internal. The diagnostic cannot be ignored.
 Run PHPStan on your tests too. When it reports a dependency, exercise the published
 operation or another public contract of the package.
 

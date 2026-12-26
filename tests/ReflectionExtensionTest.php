@@ -35,6 +35,7 @@ final class ReflectionExtensionTest extends TestCase
                 namespace Milpa\Fixture;
                 final class Contract {
                     private int $state = 1;
+                    private function __construct() {}
                     private function reset(): void {}
                     public function execute(): void {}
                 }
@@ -48,6 +49,8 @@ final class ReflectionExtensionTest extends TestCase
                     new \ReflectionProperty($object, 'state');
                     new \ReflectionMethod($object, 'execute');
                     (new \ReflectionClass($object))->getAttributes();
+                    (new \ReflectionClass(Contract::class))->getConstructor();
+                    (new \ReflectionClass(Contract::class))->newInstanceWithoutConstructor();
                 }
                 PHP;
             file_put_contents($own, $calls);
@@ -67,7 +70,7 @@ final class ReflectionExtensionTest extends TestCase
                 self::assertSame($enabled ? [$consumer] : [], array_keys($report['files']));
                 if ($enabled) {
                     $messages = $report['files'][$consumer]['messages'];
-                    self::assertSame([5, 6], array_column($messages, 'line'));
+                    self::assertSame([5, 6, 9, 10], array_column($messages, 'line'));
                     foreach ($messages as $error) {
                         self::assertSame('milpa.boundary.vendorInternalReflection', $error['identifier']);
                         self::assertFalse($error['ignorable']);

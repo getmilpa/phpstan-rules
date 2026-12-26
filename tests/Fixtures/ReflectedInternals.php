@@ -47,4 +47,7 @@ function consumer(Remote $remote, string $class, bool $switch): void
     $constructor = Inspect::class;
     new $constructor($remote, 'stage');
     (new \ReflectionObject($remote))->getProperty('state');
+    $product = new \ReflectionClass(\Milpa\Sibling\FactoryProduct::class);
+    $product->getConstructor();
+    $product->newInstanceWithoutConstructor();
 }

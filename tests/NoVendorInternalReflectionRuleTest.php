@@ -57,6 +57,8 @@ final class NoVendorInternalReflectionRuleTest extends RuleTestCase
             46 => 'Endpoint::$state',
             48 => 'Endpoint::stage()',
             49 => 'Endpoint::$state',
+            51 => 'FactoryProduct::__construct()',
+            52 => 'FactoryProduct::__construct()',
         ] as $line => $symbol) {
             $expected[] = ["Cannot reflect on Milpa\\Sibling\\{$symbol} across Milpa packages. Use the package's public contract.", $line];
         }

@@ -24,6 +24,10 @@ final class Local
 {
     private int $counter = 0;
 
+    private function __construct()
+    {
+    }
+
     private function update(): void
     {
     }

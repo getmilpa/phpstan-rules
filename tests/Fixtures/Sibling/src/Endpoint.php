@@ -23,6 +23,10 @@ class Endpoint
     /** @internal */
     public bool $detail = false;
 
+    public function __construct()
+    {
+    }
+
     private function reset(): void
     {
     }
@@ -37,6 +41,13 @@ class Endpoint
     }
 
     public function execute(): void
+    {
+    }
+}
+
+final class FactoryProduct
+{
+    private function __construct()
     {
     }
 }
